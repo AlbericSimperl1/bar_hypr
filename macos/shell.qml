@@ -202,8 +202,8 @@ ShellRoot {
                             radius: Config.barRadius
                             sides: win.barBorderSides
                             cutSide: win.panelJoined ? win.inner : ""
-                            cutFrom: (win.horizontal ? win.panelX - win.barX : win.panelY - win.barY) + Config.borderWidth
-                            cutTo: (win.horizontal ? win.panelX + win.panelW - win.barX : win.panelY + win.panelH - win.barY) - Config.borderWidth
+                            cutFrom: (win.horizontal ? win.panelX - win.barX : win.panelY - win.barY) + Config.panelBorderWidth
+                            cutTo: (win.horizontal ? win.panelX + win.panelW - win.barX : win.panelY + win.panelH - win.barY) - Config.panelBorderWidth
                         }
 
                         // empty bar space closes the panel; widgets sit on top and take their own clicks
@@ -244,6 +244,7 @@ ShellRoot {
                             anchors.fill: parent
                             radius: Config.panelRadius
                             sides: win.panelBorderSides
+                            borderWidth: Config.panelBorderWidth
                         }
 
                         Item {

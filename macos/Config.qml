@@ -19,7 +19,8 @@ Singleton {
     property int barInset: 18            // content padding along the bar
     property int barGap: 8               // gap between bar and panel
     property int barSideMargin: 0        // inset from the two ends of the bar (notch mode)
-    property int borderWidth: 1
+    property int borderWidth: 1          // bar border
+    property int panelBorderWidth: 1
     property bool borderUnderline: false  // only the bar's inner edge + panel sides, as one underline
     property string widgetIndicator: "line"  // hover/open marker on bar widgets: line | pill
 
@@ -180,7 +181,7 @@ Singleton {
         onTriggered: root._save()
     }
 
-    readonly property var _plainKeys: ["barPosition", "barHeight", "barMargin", "barRadius", "barInset", "barGap", "barSideMargin", "barDimPct", "borderWidth", "borderUnderline", "widgetIndicator", "widgetSpacing", "fontScalePct", "iconScalePct", "islandsEnabled", "islandPadding", "islandInset", "islandRadius", "fontFamily", "panelWidth", "panelMaxHeight", "panelMinHeight", "panelRadius", "panelsAutoSize", "clockFormat", "dateFormat", "dateLocale", "workspaceCount", "workspaceStyle", "volumeIconMode", "mediaTitleMax", "mediaArt", "mediaCava", "textMode", "valueBrackets", "textCase", "cpuFormat", "ramFormat", "gpuFormat", "diskFormat", "settingsIcon", "settingsIconSize", "toastWidth", "toastMinHeight", "toastAppFontSize", "toastTitleFontSize", "toastBodyFontSize"]
+    readonly property var _plainKeys: ["barPosition", "barHeight", "barMargin", "barRadius", "barInset", "barGap", "barSideMargin", "barDimPct", "borderWidth", "panelBorderWidth", "borderUnderline", "widgetIndicator", "widgetSpacing", "fontScalePct", "iconScalePct", "islandsEnabled", "islandPadding", "islandInset", "islandRadius", "fontFamily", "panelWidth", "panelMaxHeight", "panelMinHeight", "panelRadius", "panelsAutoSize", "clockFormat", "dateFormat", "dateLocale", "workspaceCount", "workspaceStyle", "volumeIconMode", "mediaTitleMax", "mediaArt", "mediaCava", "textMode", "valueBrackets", "textCase", "cpuFormat", "ramFormat", "gpuFormat", "diskFormat", "settingsIcon", "settingsIconSize", "toastWidth", "toastMinHeight", "toastAppFontSize", "toastTitleFontSize", "toastBodyFontSize"]
     readonly property var _colorKeys: ["barBg", "fgColor", "accentColor", "borderColor", "panelBg", "islandColor"]
 
     function _save() {
@@ -411,6 +412,7 @@ Singleton {
     onBarGapChanged: saveTimer.restart()
     onBarSideMarginChanged: saveTimer.restart()
     onBorderWidthChanged: saveTimer.restart()
+    onPanelBorderWidthChanged: saveTimer.restart()
     onBorderUnderlineChanged: saveTimer.restart()
     onWidgetIndicatorChanged: saveTimer.restart()
     onWidgetSpacingChanged: saveTimer.restart()

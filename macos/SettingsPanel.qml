@@ -214,7 +214,7 @@ TuiPanel {
         TuiPane {
             title: "Border"
             SSlider {
-                label: "Border width"
+                label: "Bar border width"
                 from: 0
                 to: 12
                 suffix: "px"
@@ -223,6 +223,18 @@ TuiPanel {
                     if (v >= 0.5 && Config.borderColor.a === 0)
                         Config.borderColor = "#66ffffff";
                     Config.borderWidth = Math.round(v);
+                }
+            }
+            SSlider {
+                label: "Panel border width"
+                from: 0
+                to: 12
+                suffix: "px"
+                value: Config.panelBorderWidth
+                onMoved: v => {
+                    if (v >= 0.5 && Config.borderColor.a === 0)
+                        Config.borderColor = "#66ffffff";
+                    Config.panelBorderWidth = Math.round(v);
                 }
             }
             SToggle {
