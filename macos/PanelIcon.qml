@@ -15,10 +15,11 @@ Item {
     property string textLabel: ""  // Config.textMode: shown instead of the glyph
     property string textValue: ""
     readonly property bool asText: Config.textMode && textLabel !== ""
+    readonly property bool inRow: icon !== "" || badge !== ""   // icon or glyph with a badge next to it
     default property alias extra: overlay.data
     signal rightClicked
 
-    implicitWidth: asText ? cell.width : (ic.icon !== "" ? iconRow.implicitWidth + 4 : Math.max(18, label.implicitWidth))
+    implicitWidth: asText ? cell.width : (ic.inRow ? iconRow.implicitWidth + 4 : Math.max(18, label.implicitWidth))
     implicitHeight: Math.round(24 * Config.widgetScale(widgetName))
 
     TextCell {
@@ -32,15 +33,25 @@ Item {
 
     Row {
         id: iconRow
-        visible: !ic.asText && ic.icon !== ""
+        visible: !ic.asText && ic.inRow
         anchors.centerIn: parent
         spacing: 4
         opacity: ic.dim ? 0.45 : 1
 
         Icon {
+            visible: ic.icon !== ""
             anchors.verticalCenter: parent.verticalCenter
             name: ic.icon
             size: Config.iconPx(ic.widgetName, 20)
+        }
+        Text {
+            visible: ic.icon === ""
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.verticalCenterOffset: ic.dy
+            text: ic.glyph
+            color: Config.fgColor
+            font.family: Config.iconFont
+            font.pixelSize: Config.iconPx(ic.widgetName, ic.size)
         }
         Text {
             visible: ic.badge !== ""
@@ -54,7 +65,7 @@ Item {
 
     Text {
         id: label
-        visible: !ic.asText && ic.icon === ""
+        visible: !ic.asText && !ic.inRow
         anchors.centerIn: parent
         anchors.verticalCenterOffset: ic.dy
         verticalAlignment: Text.AlignVCenter

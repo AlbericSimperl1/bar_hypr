@@ -22,8 +22,6 @@ CalendarPanel CalendarPanel.qml
 ReminderRow ReminderRow.qml
 DateWidget DateWidget.qml
 FillBar FillBar.qml
-CpuWidget CpuWidget.qml
-RamWidget RamWidget.qml
 WifiDots WifiDots.qml
 MediaPanel MediaPanel.qml
 MediaWidget MediaWidget.qml
@@ -48,9 +46,8 @@ SIconBtn SIconBtn.qml
 SWidgetRow SWidgetRow.qml
 Island Island.qml
 StatCell StatCell.qml
+SysmonWidget SysmonWidget.qml
 TextCell TextCell.qml
-GpuWidget GpuWidget.qml
-DiskWidget DiskWidget.qml
 SysmonPanel SysmonPanel.qml
 Spacer Spacer.qml
 Border Border.qml

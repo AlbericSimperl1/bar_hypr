@@ -1,9 +1,8 @@
 // Ws.qml - workspace indicator, Config.workspaceStyle:
 //   pills     - bars, active longest
-//   numbers   - numbers on translucent squares
-//   box       - active number inverted in a full-thickness square
-//   underline - numbers, active one underlined
-//   brackets  - plain numbers, active one as [n]
+//   box       - active number cut out of a full-thickness square (the bar shows through); hover: same, box at lower alpha
+//   underline - numbers, active one underlined; hover: underline at lower alpha
+//   brackets  - plain numbers, active one as [n]; hover: (n) with dim parentheses
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -36,6 +35,14 @@ Item {
         return Qt.rgba(Config.fgColor.r, Config.fgColor.g, Config.fgColor.b, a);
     }
 
+    // same font as the numbers: boxCut places its cut-out exactly where the Text would sit
+    FontMetrics {
+        id: fm
+        font.family: Config.fontFamily
+        font.pixelSize: root.textPx
+        font.bold: true
+    }
+
     Process {
         id: dispatch
     }
@@ -50,7 +57,7 @@ Item {
         // op hele pixels, anders worden de pills wazig
         y: root.vertical ? 0 : Math.round((root.height - height) / 2)
         flow: root.vertical ? Flow.TopToBottom : Flow.LeftToRight
-        spacing: root.style === "box" || root.style === "brackets" ? 2 : 5.5
+        spacing: root.style === "box" ? 0 : (root.style === "brackets" ? 2 : 5.5) // boxes touch, so hover and active blocks join
 
         Repeater {
             model: Config.workspaceCount
@@ -67,36 +74,31 @@ Item {
                     return Hyprland.toplevels.values.some(t => t.workspace && t.workspace.id === wsId);
                 }
                 property bool hovered: false
+                readonly property bool boxLit: root.style === "box" && (isActive || hovered)
 
                 readonly property real len: {
                     switch (root.style) {
                     case "pills":
                         return (isActive ? 80 : (hasWindows ? 40 : 20)) * Config.widgetScale("ws");
-                    case "box":
-                        return Config.barHeight;
-                    case "underline":
-                        return Math.round(root.textPx * 1.4);
+                    case "box": // a bit wider than square, makes up for the dropped spacing
+                        return Config.barHeight + 4;
                     case "brackets": // fixed width so the brackets don't shift neighbours
                         return Math.round(root.textPx * 1.9);
-                    default:
-                        return Config.barHeight - 2;
+                    default: // underline
+                        return Math.round(root.textPx * 1.4);
                     }
                 }
                 readonly property real thick: root.style === "pills" ? Math.round(7 * Config.widgetScale("ws")) : (root.style === "box" ? Config.barHeight : Config.barHeight - 2)
 
                 width: root.vertical ? thick : len
                 height: root.vertical ? len : thick
-                radius: root.style === "box" ? 0 : (root.style === "numbers" ? 6 : 3)
+                radius: root.style === "box" ? 0 : 3
                 color: {
                     switch (root.style) {
                     case "pills":
                         return isActive ? "#fff7e5" : (hovered ? "#99fff7e5" : "#55fff7e5");
-                    case "numbers":
-                        return Qt.rgba(1, 1, 1, isActive ? 0.35 : (hasWindows ? 0.15 : (hovered ? 0.08 : 0)));
-                    case "box":
-                        return isActive ? Config.fgColor : (hovered ? root.fg(0.1) : "transparent");
-                    default:
-                        return hovered ? root.fg(0.08) : "transparent";
+                    default: // box is drawn by boxCut
+                        return "transparent";
                     }
                 }
 
@@ -111,30 +113,69 @@ Item {
                     }
                 }
 
+                // box: square with the number cut out (destination-out), so the number shows the bar itself: blur + wallpaper.
+                // Canvas, not MultiEffect: the MultiEffect mask drew no box at all
+                Canvas {
+                    id: boxCut
+                    anchors.fill: parent
+                    visible: pill.boxLit
+                    readonly property color fill: pill.isActive ? Config.fgColor : root.fg(0.45)
+                    readonly property string cssFont: "bold " + root.textPx + "px \"" + Config.fontFamily + "\""
+                    onFillChanged: requestPaint()
+                    onCssFontChanged: requestPaint()
+                    onVisibleChanged: requestPaint()
+                    onWidthChanged: requestPaint()
+                    onHeightChanged: requestPaint()
+                    onPaint: {
+                        const c = getContext("2d");
+                        c.reset();
+                        if (!visible)
+                            return;
+                        c.globalAlpha = fill.a;
+                        c.fillStyle = Qt.rgba(fill.r, fill.g, fill.b, 1);
+                        c.fillRect(0, 0, width, height);
+                        c.globalAlpha = 1;
+                        c.globalCompositeOperation = "destination-out";
+                        c.font = cssFont;
+                        c.textAlign = "left";
+                        c.textBaseline = "alphabetic";
+                        c.fillStyle = "black";
+                        // centred like Text's AlignHCenter/AlignVCenter: advance width and line box (ascent + descent)
+                        c.fillText(num.text, Math.round((width - fm.advanceWidth(num.text)) / 2), Math.round((height - fm.ascent - fm.descent) / 2 + fm.ascent));
+                    }
+                }
+
                 Text {
-                    visible: root.numbered
+                    id: num
+                    visible: root.numbered && !pill.boxLit
                     anchors.fill: parent
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
+                    // StyledText for the dim hover parentheses; numbers/brackets need no escaping
+                    textFormat: Text.StyledText
                     text: {
                         const n = pill.index === 9 ? "0" : (pill.index + 1).toString();
-                        return root.style === "brackets" && pill.isActive ? "[" + n + "]" : n;
+                        if (root.style === "brackets" && pill.isActive)
+                            return "[" + n + "]";
+                        if (root.style === "brackets" && pill.hovered) {
+                            const c = root.fg(0.35);
+                            const dim = "#" + [c.a, c.r, c.g, c.b].map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+                            return "<font color=\"" + dim + "\">(</font>" + n + "<font color=\"" + dim + "\">)</font>";
+                        }
+                        return n;
                     }
                     color: {
-                        if (root.style === "numbers")
-                            return Qt.rgba(1, 1, 1, pill.isActive ? 1 : (pill.hasWindows ? 0.7 : 0.4));
-                        if (root.style === "box" && pill.isActive)
-                            return Qt.rgba(Config.barBg.r, Config.barBg.g, Config.barBg.b, 1);
                         return root.fg(pill.isActive || pill.hasWindows ? 1 : 0.45);
                     }
-                    font.bold: pill.isActive || root.style !== "numbers"
+                    font.bold: true
                     font.family: Config.fontFamily
-                    font.pixelSize: root.style === "numbers" ? Math.round(14 * Config.widgetScale("ws")) : root.textPx
+                    font.pixelSize: root.textPx
                 }
 
                 // underline style: rounded bar under the active number
                 Rectangle {
-                    visible: root.style === "underline" && pill.isActive
+                    visible: root.style === "underline" && (pill.isActive || pill.hovered)
+                    opacity: pill.isActive ? 1 : 0.35
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: parent.width
@@ -145,7 +186,7 @@ Item {
 
                 MouseArea {
                     anchors.fill: parent
-                    anchors.margins: -2
+                    anchors.margins: root.style === "box" ? 0 : -2 // touching boxes: no overlap, or two light up at once
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.RightButton

@@ -12,9 +12,10 @@ Text {
         ? loc.dayName(now.getDay(), Locale.ShortFormat).replace(/\./g, "").toLowerCase().slice(0, 2) + "\n" + now.getDate() + "\n" + (now.getMonth() + 1)
         : now.toLocaleDateString(loc, Config.dateFormat).toLowerCase()
     horizontalAlignment: Text.AlignHCenter
-    color: Qt.rgba(Config.fgColor.r, Config.fgColor.g, Config.fgColor.b, 0.65)
+    color: Config.fgColor // same look as the clock
     font.family: Config.fontFamily
     font.pixelSize: Config.fontPx("date", 17)
+    font.bold: true
     font.capitalization: Config.fontCaps
 
     Timer {

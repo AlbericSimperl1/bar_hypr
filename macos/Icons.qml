@@ -13,6 +13,7 @@ Singleton {
     readonly property string _wave2: "M19 6a8.5 8.5 0 0 1 0 12"
     readonly property string _bell: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
     readonly property string _mic: "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"
+    readonly property string _gear: "M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.6c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.6c-.9-1.5.8-3.3 2.4-2.4c1 .6 2.3.1 2.6-1.1zM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"  // filled: odd-even fill keeps the centre hole open
     readonly property string _slash: "M3 3l18 18"
 
     readonly property var paths: ({
@@ -64,16 +65,20 @@ Singleton {
                 s: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"
             },
             "volume-0": {
-                s: _speaker
+                s: _speaker,
+                f: _speaker
             },
             "volume-1": {
-                s: _speaker + _wave1
+                s: _speaker + _wave1,
+                f: _speaker
             },
             "volume-2": {
-                s: _speaker + _wave1 + _wave2
+                s: _speaker + _wave1 + _wave2,
+                f: _speaker
             },
             "volume-x": {
-                s: _speaker + "M16 9l5 6M21 9l-5 6"
+                s: _speaker + "M16 9l5 6M21 9l-5 6",
+                f: _speaker
             },
             "mic": {
                 s: _mic
@@ -82,13 +87,15 @@ Singleton {
                 s: _mic + _slash
             },
             "bell": {
-                s: _bell
+                s: _bell,
+                f: "M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"
             },
             "bell-off": {
                 s: _bell + _slash
             },
             "gear": {
-                s: "M10.3 4.3c.4-1.8 2.9-1.8 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.6c1.8.4 1.8 2.9 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.8 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-2.9 1.8-3.4 0a1.7 1.7 0 0 0-2.6-1c-1.5.9-3.3-.8-2.4-2.4a1.7 1.7 0 0 0-1-2.6c-1.8-.4-1.8-2.9 0-3.4a1.7 1.7 0 0 0 1-2.6c-.9-1.5.8-3.3 2.4-2.4c1 .6 2.3.1 2.6-1.1zM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"
+                s: _gear,
+                f: _gear
             },
             "menu": {
                 s: "M4 6h16M4 12h16M4 18h16"

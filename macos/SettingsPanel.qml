@@ -38,9 +38,7 @@ TuiPanel {
     readonly property var widgetTitles: ({
             "ws": "Workspaces",
             "window": "Active window",
-            "cpu": "CPU",
-            "ram": "RAM",
-            "gpu": "GPU"
+            "sysmon": "System monitor"
         })
     readonly property var widgetExtras: ({
             "clock": clockExtras,
@@ -48,10 +46,7 @@ TuiPanel {
             "ws": wsExtras,
             "media": mediaExtras,
             "volume": volumeExtras,
-            "cpu": statExtras,
-            "ram": statExtras,
-            "gpu": statExtras,
-            "disk": statExtras,
+            "sysmon": sysmonExtras,
             "settings": settingsExtras
         })
 
@@ -374,6 +369,17 @@ TuiPanel {
                     onPicked: k => Config.textCase = k
                 }
             }
+            RowLayout {
+                spacing: 6
+                SLbl {
+                    text: "Hover / open"
+                }
+                TuiTabs {
+                    model: ["line", "pill"]
+                    current: Config.widgetIndicator
+                    onPicked: k => Config.widgetIndicator = k
+                }
+            }
         }
 
         TuiPane {
@@ -572,7 +578,6 @@ TuiPanel {
                     onMoved: v => Config.setWidgetSize(wpane.modelData, v)
                 }
                 Loader {
-                    readonly property string wkey: wpane.modelData // read by statExtras
                     Layout.fillWidth: true
                     active: sourceComponent !== null
                     sourceComponent: root.widgetExtras[wpane.modelData] || null
@@ -620,7 +625,7 @@ TuiPanel {
                     text: "Style"
                 }
                 TuiTabs {
-                    model: ["pills", "numbers", "box", "underline", "brackets"]
+                    model: ["pills", "box", "underline", "brackets"]
                     current: Config.workspaceStyle
                     onPicked: k => Config.workspaceStyle = k
                 }
@@ -674,19 +679,54 @@ TuiPanel {
         }
     }
 
+    // sysmon: per stat a line (switch = shown, arrows = order) with its display format under it
     Component {
-        id: statExtras
-        RowLayout {
-            id: statRow
-            readonly property string wkey: parent ? parent.wkey : ""
-            spacing: 6
-            SLbl {
-                text: "Display"
-            }
-            TuiTabs {
-                model: root.statFormats
-                current: root.statFormat(statRow.wkey)
-                onPicked: k => root.setStatFormat(statRow.wkey, k)
+        id: sysmonExtras
+        ColumnLayout {
+            spacing: 0
+            Repeater {
+                model: Config.sysmonItems
+                delegate: ColumnLayout {
+                    id: srow
+                    required property string modelData
+                    required property int index
+                    spacing: 0
+                    Layout.fillWidth: true
+
+                    TuiLine {
+                        number: String(srow.index + 1)
+                        text: srow.modelData
+                        hasSwitch: true
+                        checked: Config.sysmonOn(srow.modelData)
+                        textColor: checked ? Tui.text : Tui.dim
+                        hint: "toggle"
+                        onClicked: Config.toggleSysmon(srow.modelData)
+
+                        TuiAction {
+                            text: "▲"
+                            font.underline: false
+                            onClicked: Config.moveSysmon(srow.modelData, -1)
+                        }
+                        TuiAction {
+                            text: "▼"
+                            font.underline: false
+                            onClicked: Config.moveSysmon(srow.modelData, 1)
+                        }
+                    }
+                    RowLayout {
+                        visible: Config.sysmonOn(srow.modelData)
+                        spacing: 6
+                        Layout.leftMargin: 40
+                        SLbl {
+                            text: "Display"
+                        }
+                        TuiTabs {
+                            model: root.statFormats
+                            current: root.statFormat(srow.modelData)
+                            onPicked: k => root.setStatFormat(srow.modelData, k)
+                        }
+                    }
+                }
             }
         }
     }

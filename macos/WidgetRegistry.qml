@@ -18,10 +18,7 @@ Singleton {
             "notifications": notificationsComp,
             "brightness": brightnessComp,
             "volume": volumeComp,
-            "cpu": cpuComp,
-            "ram": ramComp,
-            "gpu": gpuComp,
-            "disk": diskComp,
+            "sysmon": sysmonComp,
             "battery": batteryComp,
             "power": powerComp,
             "settings": settingsComp,
@@ -67,20 +64,8 @@ Singleton {
         VolumeWidget {}
     }
     Component {
-        id: cpuComp
-        CpuWidget {}
-    }
-    Component {
-        id: ramComp
-        RamWidget {}
-    }
-    Component {
-        id: gpuComp
-        GpuWidget {}
-    }
-    Component {
-        id: diskComp
-        DiskWidget {}
+        id: sysmonComp
+        SysmonWidget {}
     }
     Component {
         id: batteryComp
@@ -123,7 +108,8 @@ Singleton {
             panel: "notifications"
             textLabel: Notifications.dndEnabled ? "dnd" : "not"
             textValue: Notifications.dndEnabled ? "" : Notifications.count
-            icon: Notifications.dndEnabled ? "bell-off" : "bell"
+            glyph: Notifications.dndEnabled ? "\u{F009B}" : "\u{F009A}" // nf-md-bell_off / nf-md-bell
+            size: Notifications.dndEnabled ? 34 : 28
             badge: Notifications.dndEnabled || Notifications.count === 0 ? "" : String(Notifications.count)
             dy: 0
             onRightClicked: Notifications.toggleDnd()

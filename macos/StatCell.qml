@@ -1,13 +1,12 @@
 // StatCell.qml - label + value.
 // Horizontal: "cpu 12%" / "ram 5.2/31.2G" / "ram 18% 5.2/31.2G"   Vertical: "C" over "12" (two lines for used/total)
-// Values come from a SysStats stat; clicking opens the shared sysmon panel.
+// Values come from a SysStats stat; SysmonWidget lines them up and owns the click.
 import QtQuick
-import Quickshell
 import QtQuick.Layouts
 
 Item {
     id: root
-    property string widgetName: ""   // set by Zone
+    property string widgetName: ""   // set by SysmonWidget, for the per-widget size
     property string shortLabel: "C"
     property string longLabel: "cpu"
     required property var stat
@@ -81,16 +80,6 @@ Item {
             font.bold: true
             horizontalAlignment: Text.AlignHCenter
             Layout.alignment: Qt.AlignCenter
-        }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        anchors.margins: -3
-        cursorShape: Qt.PointingHandCursor
-        onClicked: {
-            const p = root.mapToItem(null, root.width / 2, root.height / 2);
-            BarState.toggle("sysmon", p.x, p.y, QsWindow.window.screen);
         }
     }
 }

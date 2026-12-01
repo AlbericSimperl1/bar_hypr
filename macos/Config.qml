@@ -21,6 +21,7 @@ Singleton {
     property int barSideMargin: 0        // inset from the two ends of the bar (notch mode)
     property int borderWidth: 1
     property bool borderUnderline: false  // only the bar's inner edge + panel sides, as one underline
+    property string widgetIndicator: "line"  // hover/open marker on bar widgets: line | pill
 
     readonly property bool vertical: barPosition === "left" || barPosition === "right"
 
@@ -73,25 +74,27 @@ Singleton {
     property int toastBodyFontSize: 12   // de boodschap
 
     // ── Widget zones ──
-    readonly property var allWidgets: ["ws", "window", "clock", "date", "media", "bluetooth", "monitors", "wifi", "notifications", "brightness", "volume", "cpu", "ram", "gpu", "disk", "battery", "power", "settings", "rec"]
+    readonly property var allWidgets: ["ws", "window", "clock", "date", "media", "bluetooth", "monitors", "wifi", "notifications", "brightness", "volume", "sysmon", "battery", "power", "settings", "rec"]
     property var leftWidgets: ["clock", "date"]
     property var centerWidgets: ["ws"]
-    property var rightWidgets: ["media", "bluetooth", "monitors", "wifi", "notifications", "brightness", "power", "settings", "volume", "cpu", "ram", "gpu", "disk", "battery", "rec"]
+    property var rightWidgets: ["media", "bluetooth", "monitors", "wifi", "notifications", "brightness", "power", "settings", "volume", "sysmon", "battery", "rec"]
     property var widgetDisabled: ({
             "volume": true,
-            "cpu": true,
-            "ram": true,
-            "gpu": true,
-            "disk": true,
+            "sysmon": true,
             "battery": true
         })
+
+    // ── Sysmon widget: cpu/ram/gpu/disk as one bar button ──
+    readonly property var sysmonStats: ["cpu", "ram", "gpu", "disk"]
+    property var sysmonItems: ["cpu", "ram", "gpu", "disk"]   // order in the widget
+    property var sysmonOff: ({})                               // stat -> true when hidden
 
     // ── Widget formatting ──
     property string clockFormat: "HH.mm"
     property string dateFormat: "ddd d MMM"
     property string dateLocale: "nl_NL"
     property int workspaceCount: 9
-    property string workspaceStyle: "pills"   // pills | numbers | box | underline | brackets
+    property string workspaceStyle: "pills"   // pills | box | underline | brackets
     property string volumeIconMode: "icon"   // icon | percent | both
     property int mediaTitleMax: 25
     property bool mediaArt: true
@@ -177,7 +180,7 @@ Singleton {
         onTriggered: root._save()
     }
 
-    readonly property var _plainKeys: ["barPosition", "barHeight", "barMargin", "barRadius", "barInset", "barGap", "barSideMargin", "barDimPct", "borderWidth", "borderUnderline", "widgetSpacing", "fontScalePct", "iconScalePct", "islandsEnabled", "islandPadding", "islandInset", "islandRadius", "fontFamily", "panelWidth", "panelMaxHeight", "panelMinHeight", "panelRadius", "panelsAutoSize", "clockFormat", "dateFormat", "dateLocale", "workspaceCount", "workspaceStyle", "volumeIconMode", "mediaTitleMax", "mediaArt", "mediaCava", "textMode", "valueBrackets", "textCase", "cpuFormat", "ramFormat", "gpuFormat", "diskFormat", "settingsIcon", "settingsIconSize", "toastWidth", "toastMinHeight", "toastAppFontSize", "toastTitleFontSize", "toastBodyFontSize"]
+    readonly property var _plainKeys: ["barPosition", "barHeight", "barMargin", "barRadius", "barInset", "barGap", "barSideMargin", "barDimPct", "borderWidth", "borderUnderline", "widgetIndicator", "widgetSpacing", "fontScalePct", "iconScalePct", "islandsEnabled", "islandPadding", "islandInset", "islandRadius", "fontFamily", "panelWidth", "panelMaxHeight", "panelMinHeight", "panelRadius", "panelsAutoSize", "clockFormat", "dateFormat", "dateLocale", "workspaceCount", "workspaceStyle", "volumeIconMode", "mediaTitleMax", "mediaArt", "mediaCava", "textMode", "valueBrackets", "textCase", "cpuFormat", "ramFormat", "gpuFormat", "diskFormat", "settingsIcon", "settingsIconSize", "toastWidth", "toastMinHeight", "toastAppFontSize", "toastTitleFontSize", "toastBodyFontSize"]
     readonly property var _colorKeys: ["barBg", "fgColor", "accentColor", "borderColor", "panelBg", "islandColor"]
 
     function _save() {
@@ -191,6 +194,8 @@ Singleton {
         data.panelSizes = panelSizes;
         data.spacerSizes = spacerSizes;
         data.widgetSizes = widgetSizes;
+        data.sysmonItems = sysmonItems;
+        data.sysmonOff = sysmonOff;
         store.setText(JSON.stringify(data, null, 2));
     }
 
@@ -208,7 +213,9 @@ Singleton {
                 root[k] = data[k];
         });
         if (data.workspaceShowNumbers && !data.workspaceStyle) // pre-workspaceStyle configs
-            workspaceStyle = "numbers";
+            workspaceStyle = "box";
+        if (workspaceStyle === "numbers") // style removed
+            workspaceStyle = "box";
         _colorKeys.forEach(k => {
             if (data[k])
                 root[k] = data[k];
@@ -227,10 +234,35 @@ Singleton {
             spacerSizes = data.spacerSizes;
         if (data.widgetSizes && typeof data.widgetSizes === "object")
             widgetSizes = data.widgetSizes;
+        if (Array.isArray(data.sysmonItems)) {
+            sysmonItems = data.sysmonItems.filter(s => sysmonStats.indexOf(s) >= 0).concat(sysmonStats.filter(s => data.sysmonItems.indexOf(s) < 0));
+            sysmonOff = data.sysmonOff || {};
+        } else {
+            _migrateStats();
+        }
         _ensureAllPlaced();
     }
 
-    readonly property var _defaultOff: ["volume", "cpu", "ram", "gpu", "disk", "battery"]
+    readonly property var _defaultOff: ["volume", "sysmon", "battery"]
+
+    // pre-sysmon configs had cpu/ram/gpu/disk as separate widgets: sysmon takes the first one's place, keeps their order and on/off
+    function _migrateStats() {
+        const found = leftWidgets.concat(centerWidgets, rightWidgets).filter(w => sysmonStats.indexOf(w) >= 0);
+        if (found.length === 0)
+            return;
+        const off = {};
+        sysmonStats.forEach(s => {
+            if (found.indexOf(s) < 0 || widgetDisabled[s])
+                off[s] = true;
+        });
+        sysmonItems = found.concat(sysmonStats.filter(s => found.indexOf(s) < 0));
+        sysmonOff = off;
+        const d = Object.assign({}, widgetDisabled);
+        d.sysmon = found.every(s => off[s]);
+        widgetDisabled = d;
+        const key = zoneOf(found[0]) + "Widgets";
+        root[key] = root[key].map(w => w === found[0] ? "sysmon" : w);
+    }
 
     function _ensureAllPlaced() {
         // drop widgets that no longer exist (e.g. old "cpuram")
@@ -270,7 +302,9 @@ Singleton {
         return list.filter(w => isEnabled(w));
     }
     function moveInZone(name, delta, zone) {
-        const key = zone + "Widgets";
+        _moveIn(zone + "Widgets", name, delta);
+    }
+    function _moveIn(key, name, delta) {
         const list = root[key].slice();
         const idx = list.indexOf(name);
         if (idx < 0)
@@ -282,6 +316,18 @@ Singleton {
         list.splice(to, 0, name);
         root[key] = list;
         save();
+    }
+    function sysmonOn(s) {
+        return !sysmonOff[s];
+    }
+    function toggleSysmon(s) {
+        const d = Object.assign({}, sysmonOff);
+        d[s] = !d[s];
+        sysmonOff = d;
+        save();
+    }
+    function moveSysmon(s, delta) {
+        _moveIn("sysmonItems", s, delta);
     }
     function zoneOf(name) {
         if (leftWidgets.indexOf(name) >= 0)
@@ -366,6 +412,7 @@ Singleton {
     onBarSideMarginChanged: saveTimer.restart()
     onBorderWidthChanged: saveTimer.restart()
     onBorderUnderlineChanged: saveTimer.restart()
+    onWidgetIndicatorChanged: saveTimer.restart()
     onWidgetSpacingChanged: saveTimer.restart()
     onFontScalePctChanged: saveTimer.restart()
     onIconScalePctChanged: saveTimer.restart()
