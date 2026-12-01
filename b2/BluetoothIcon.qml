@@ -5,6 +5,7 @@ import Quickshell.Bluetooth
 PanelIcon {
     id: ic
     panel: "bluetooth"
+    textLabel: "bt"
     dy: 0
 
     readonly property var adapter: Bluetooth.defaultAdapter

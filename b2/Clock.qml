@@ -20,6 +20,7 @@ Item {
         font.family: Config.fontFamily
         font.pixelSize: Config.fontPx("clock", 17)
         font.bold: true
+        font.capitalization: Config.fontCaps
     }
 
     ColumnLayout {

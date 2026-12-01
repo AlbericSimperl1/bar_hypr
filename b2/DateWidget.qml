@@ -1,5 +1,7 @@
 // DateWidget.qml - horizontal: Config.dateFormat ("ma 2 nov")   vertical: stacked "ma / 2 / 11"
+// linkerklik: kalender, rechterklik: actieve reminders
 import QtQuick
+import Quickshell
 
 Text {
     id: root
@@ -14,11 +16,23 @@ Text {
     font.family: Config.fontFamily
     font.pixelSize: Config.fontPx("date", 17)
     font.bold: true
+    font.capitalization: Config.fontCaps
 
     Timer {
         interval: 60000
         running: true
         repeat: true
         onTriggered: root.now = new Date()
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        anchors.margins: -3
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            const p = root.mapToItem(null, root.width / 2, root.height / 2);
+            BarState.toggle(mouse.button === Qt.RightButton ? "reminders" : "calendar", p.x, p.y, QsWindow.window.screen);
+        }
     }
 }

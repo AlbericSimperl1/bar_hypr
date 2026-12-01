@@ -9,6 +9,7 @@ ShellRoot {
 
     // singletons laden pas bij eerste gebruik: Osd moet altijd draaien (watchers + IPC)
     readonly property var osd: Osd
+    readonly property var reminders: Reminders
 
     // a click anywhere outside the bars/panels (any screen) closes the open panel
     HyprlandFocusGrab {
@@ -35,7 +36,8 @@ ShellRoot {
                 screen: perScreen.modelData
                 color: "transparent"
 
-                WlrLayershell.layer: WlrLayer.Overlay
+                // Top (not Overlay): Hyprland hides Top-layer surfaces behind fullscreen windows
+                WlrLayershell.layer: WlrLayer.Top
                 WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
                 // ── geometry helpers (ALWAYS referenced as win.* from child objects) ──
@@ -50,6 +52,9 @@ ShellRoot {
                 readonly property real barY: horizontal ? (pos === "top" ? 0 : height - bt) : sideM
                 readonly property real barW: horizontal ? Math.max(0, width - 2 * sideM) : bt
                 readonly property real barH: horizontal ? bt : Math.max(0, height - 2 * sideM)
+
+                // the shared panel state only renders on the screen it was opened from
+                readonly property bool panelHere: BarState.panelOpen && BarState.screenName === perScreen.modelData.name
 
                 readonly property real panelW: Config.panelWidthFor(BarState.activePanel)
                 readonly property real contentH: {
@@ -66,10 +71,15 @@ ShellRoot {
                         return powerPanel.neededHeight;
                     case "brightness":
                         return brightnessPanel.neededHeight;
+                    case "monitors":
+                        return monitorsPanel.neededHeight;
                     case "volume":
                         return volumePanel.neededHeight;
                     case "sysmon":
                         return sysmonPanel.neededHeight;
+                    case "calendar":
+                    case "reminders":
+                        return calendarPanel.neededHeight;
                     case "settings":
                         return Config.panelHeightFor("settings", 620);
                     }
@@ -99,7 +109,7 @@ ShellRoot {
                 readonly property var barBorderSides: Config.borderUnderline ? [inner] : [inner].concat(Config.barMargin > 0 ? [pos] : [], sideM > 0 ? ends : [])
                 readonly property var panelBorderSides: ends.concat([inner], !Config.borderUnderline && Config.barGap > 0 ? [pos] : [])
                 // a panel touching the bar opens the bar's inner line so both outlines read as one
-                readonly property bool panelJoined: BarState.panelOpen && Config.barGap === 0
+                readonly property bool panelJoined: panelHere && Config.barGap === 0
 
                 anchors.top: horizontal ? (pos === "top") : true
                 anchors.bottom: horizontal ? (pos === "bottom") : true
@@ -126,8 +136,8 @@ ShellRoot {
                     Region {
                         x: win.panelX
                         y: win.panelY
-                        width: BarState.panelOpen ? win.panelW : 0
-                        height: BarState.panelOpen ? win.panelH : 0
+                        width: win.panelHere ? win.panelW : 0
+                        height: win.panelHere ? win.panelH : 0
                     }
                 }
 
@@ -141,8 +151,8 @@ ShellRoot {
                     Region {
                         x: win.panelX
                         y: win.panelY
-                        width: BarState.panelOpen ? win.panelW : 0
-                        height: BarState.panelOpen ? win.panelH : 0
+                        width: win.panelHere ? win.panelW : 0
+                        height: win.panelHere ? win.panelH : 0
                     }
                 }
 
@@ -160,7 +170,7 @@ ShellRoot {
                 onHoveredChanged: {
                     if (hovered)
                         closeTimer.stop();
-                    else if (BarState.panelOpen)
+                    else if (win.panelHere)
                         closeTimer.start();
                 }
 
@@ -203,6 +213,9 @@ ShellRoot {
                             anchors.rightMargin: win.horizontal ? Config.barInset : 0
                             anchors.topMargin: win.horizontal ? 0 : Config.barInset
                             anchors.bottomMargin: win.horizontal ? 0 : Config.barInset
+                            // dim the whole bar content while another monitor has focus
+                            readonly property var monitor: Hyprland.monitorFor(perScreen.modelData)
+                            opacity: monitor && !monitor.focused ? 1 - Config.barDimPct / 100 : 1
 
                             BarContent {
                                 anchors.fill: parent
@@ -216,7 +229,7 @@ ShellRoot {
                         y: win.panelY
                         width: win.panelW
                         height: win.panelH
-                        visible: BarState.panelOpen
+                        visible: win.panelHere
                         color: Config.panelBg
                         radius: Config.panelRadius
                         clip: true
@@ -267,6 +280,12 @@ ShellRoot {
                                 visible: BarState.activePanel === "brightness"
                             }
 
+                            MonitorsPanel {
+                                id: monitorsPanel
+                                anchors.fill: parent
+                                visible: BarState.activePanel === "monitors"
+                            }
+
                             VolumePanel {
                                 id: volumePanel
                                 anchors.fill: parent
@@ -277,6 +296,12 @@ ShellRoot {
                                 id: sysmonPanel
                                 anchors.fill: parent
                                 visible: BarState.activePanel === "sysmon"
+                            }
+
+                            CalendarPanel {
+                                id: calendarPanel
+                                anchors.fill: parent
+                                visible: BarState.activePanel === "calendar" || BarState.activePanel === "reminders"
                             }
 
                             SettingsPanel {

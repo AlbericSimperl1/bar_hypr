@@ -292,6 +292,14 @@ Singleton {
         dndEnabled = !dndEnabled;
     }
 
+    // apps spelen hun meldingsgeluid zelf af; DND zet ook feedbackd (chatty/calls) en GTK/canberra event-sounds stil
+    function _applyDndSound() {
+        Quickshell.execDetached(["gsettings", "set", "org.sigxcpu.feedbackd", "profile", dndEnabled ? "silent" : "full"]);
+        Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.sound", "event-sounds", dndEnabled ? "false" : "true"]);
+    }
+
+    onDndEnabledChanged: _applyDndSound()
+
     // ---- toasts -------------------------------------------------------
     function _toast(n, key) {
         if (dndEnabled)
@@ -412,5 +420,8 @@ Singleton {
         }
     }
 
-    Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", root._dir])
+    Component.onCompleted: {
+        Quickshell.execDetached(["mkdir", "-p", root._dir]);
+        root._applyDndSound(); // dnd start uit: geluid herstellen als de bar herstart terwijl dnd aan stond
+    }
 }

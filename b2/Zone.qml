@@ -1,6 +1,7 @@
 // Zone.qml
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 
 GridLayout {
     id: zoneRoot
@@ -19,6 +20,7 @@ GridLayout {
         model: Config.widgetsForZone(zoneRoot.zone)
 
         delegate: Loader {
+            id: slot
             required property string modelData
             sourceComponent: WidgetRegistry.componentFor(modelData)
             onLoaded: {
@@ -27,6 +29,32 @@ GridLayout {
             }
             Layout.alignment: zoneRoot.vertical ? Qt.AlignHCenter : Qt.AlignVCenter
             visible: !item || item.wantVisible === undefined || item.wantVisible
+
+            // streepje onder de widget waarvan het panel open staat: de klik die het opende viel in deze widget
+            readonly property bool panelOwner: {
+                if (!BarState.panelOpen || !BarState.fromBar || !QsWindow.window || BarState.screenName !== QsWindow.window.screen.name)
+                    return false;
+                const p = slot.mapToItem(null, 0, 0);
+                return BarState.clickX >= p.x && BarState.clickX <= p.x + width && BarState.clickY >= p.y && BarState.clickY <= p.y + height;
+            }
+            // lijntje tegen de binnenrand van de bar (de kant van de panels), over de breedte van de widget
+            Rectangle {
+                readonly property var win: QsWindow.window
+                readonly property string pos: Config.barPosition
+                // binnenrand in venstercoördinaten -> in die van de widget; opnieuw berekend bij elk openen
+                readonly property point edge: {
+                    if (!slot.panelOwner || !win)
+                        return Qt.point(0, 0);
+                    const e = pos === "top" || pos === "left" ? Config.barHeight : (pos === "bottom" ? win.height : win.width) - Config.barHeight;
+                    return slot.mapFromItem(null, e, e);
+                }
+                visible: slot.panelOwner
+                x: Config.vertical ? (pos === "left" ? edge.x - 2 : edge.x) : 0
+                y: Config.vertical ? 0 : (pos === "top" ? edge.y - 2 : edge.y)
+                width: Config.vertical ? 2 : slot.width
+                height: Config.vertical ? slot.height : 2
+                color: Config.fgColor
+            }
         }
     }
 }

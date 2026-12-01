@@ -2,6 +2,7 @@
 // Horizontal: "cpu 12%" / "ram 5.2/31.2G" / "ram 18% 5.2/31.2G"   Vertical: "C" over "12" (two lines for used/total)
 // Values come from a SysStats stat; clicking opens the shared sysmon panel.
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 
 Item {
@@ -50,7 +51,7 @@ Item {
     }
 
     readonly property bool vertical: Config.barPosition === "left" || Config.barPosition === "right"
-    readonly property color dim: Qt.rgba(Config.fgColor.r, Config.fgColor.g, Config.fgColor.b, 0.6)
+    readonly property color dim: Qt.rgba(Config.fgColor.r, Config.fgColor.g, Config.fgColor.b, 0.85)
     readonly property int fs: Config.fontPx(widgetName, vertical ? 12 : 15)
 
     implicitWidth: grid.implicitWidth
@@ -65,13 +66,15 @@ Item {
 
         Text {
             text: root.vertical ? root.shortLabel : root.longLabel
+            font.capitalization: Config.fontCaps
             color: root.dim
             font.family: Config.fontFamily
             font.pixelSize: root.fs
             Layout.alignment: Qt.AlignCenter
         }
         Text {
-            text: !root.known ? "-" : (root.vertical ? root.displayV : root.display)
+            text: !root.known ? "-" : (root.vertical ? root.displayV : Config.wrapValue(root.display))
+            font.capitalization: Config.fontCaps
             color: Config.fgColor
             font.family: Config.fontFamily
             font.pixelSize: root.fs
@@ -87,7 +90,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             const p = root.mapToItem(null, root.width / 2, root.height / 2);
-            BarState.toggle("sysmon", p.x, p.y);
+            BarState.toggle("sysmon", p.x, p.y, QsWindow.window.screen);
         }
     }
 }

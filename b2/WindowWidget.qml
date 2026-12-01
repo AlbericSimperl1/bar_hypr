@@ -2,6 +2,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Widgets
 
 Row {
@@ -28,6 +29,10 @@ Row {
     //     source: Quickshell.iconPath(root.entry ? root.entry.icon : root.appId, "application-x-executable")
     // }
 
+    Process {
+        id: overview
+    }
+
     Text {
         visible: !Config.vertical
         anchors.verticalCenter: parent.verticalCenter
@@ -39,5 +44,17 @@ Row {
         font.family: Config.fontFamily
         font.pixelSize: root.px
         font.bold: true
+        font.capitalization: Config.fontCaps
+
+        MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => {
+                overview.command = ["hyprctl", "eval", mouse.button === Qt.RightButton
+                    ? "hl.plugin.hymission.stage_toggle()" : "hl.plugin.hymission.toggle()"];
+                overview.running = true;
+            }
+        }
     }
 }

@@ -6,8 +6,8 @@ import Quickshell
 Item {
     id: brightnessWidgetRoot
 
-    implicitWidth: Math.round(24 * Config.widgetScale("brightness"))
-    implicitHeight: implicitWidth
+    implicitWidth: Config.textMode ? cell.width : Math.round(24 * Config.widgetScale("brightness"))
+    implicitHeight: Math.round(24 * Config.widgetScale("brightness"))
     Layout.preferredWidth: 18
     Layout.preferredHeight: 24
     Layout.alignment: Qt.AlignVCenter
@@ -35,7 +35,17 @@ Item {
         }
     }
 
+    TextCell {
+        id: cell
+        visible: Config.textMode
+        anchors.centerIn: parent
+        widgetName: "brightness"
+        label: "brt"
+        value: brightnessWidgetRoot.currentBrightness + "%"
+    }
+
     Text {
+        visible: !Config.textMode
         anchors.centerIn: parent
         text: brightnessWidgetRoot.icon
         color: brightnessWidgetRoot.nightlightActive ? brightnessWidgetRoot.accentColor : brightnessWidgetRoot.fgColor

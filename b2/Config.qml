@@ -14,6 +14,7 @@ Singleton {
     property string barPosition: "top"   // top | bottom | left | right
     property int barHeight: 24           // thickness
     property int barMargin: 0            // distance from screen edge
+    property int barDimPct: 20           // alpha taken off the bar content on unfocused monitors
     property int barRadius: 0
     property int barInset: 18            // content padding along the bar
     property int barGap: 8               // gap between bar and panel
@@ -72,10 +73,10 @@ Singleton {
     property int toastBodyFontSize: 12   // de boodschap
 
     // ── Widget zones ──
-    readonly property var allWidgets: ["ws", "window", "clock", "date", "media", "bluetooth", "wifi", "notifications", "brightness", "volume", "cpu", "ram", "gpu", "disk", "battery", "power", "settings"]
+    readonly property var allWidgets: ["ws", "window", "clock", "date", "media", "bluetooth", "monitors", "wifi", "notifications", "brightness", "volume", "cpu", "ram", "gpu", "disk", "battery", "power", "settings", "rec"]
     property var leftWidgets: ["clock", "date"]
     property var centerWidgets: ["ws"]
-    property var rightWidgets: ["media", "bluetooth", "wifi", "notifications", "brightness", "power", "settings", "volume", "cpu", "ram", "gpu", "disk", "battery"]
+    property var rightWidgets: ["media", "bluetooth", "monitors", "wifi", "notifications", "brightness", "power", "settings", "volume", "cpu", "ram", "gpu", "disk", "battery", "rec"]
     property var widgetDisabled: ({
             "volume": true,
             "cpu": true,
@@ -90,11 +91,18 @@ Singleton {
     property string dateFormat: "ddd d MMM"
     property string dateLocale: "nl_NL"
     property int workspaceCount: 9
-    property string workspaceStyle: "pills"   // pills | numbers | box | underline
+    property string workspaceStyle: "pills"   // pills | numbers | box | underline | brackets
     property string volumeIconMode: "icon"   // icon | percent | both
     property int mediaTitleMax: 25
     property bool mediaArt: true
     property bool mediaCava: false
+    property bool textMode: false        // widgets as short text codes ("vol 100%") instead of icons
+    property string valueBrackets: "[]"  // "[]" | "//" | "" (none): wraps text-mode values ("vol [100%]")
+    property string textCase: "normal"   // normal | lower | upper, for all bar text
+    readonly property int fontCaps: textCase === "upper" ? Font.AllUppercase : textCase === "lower" ? Font.AllLowercase : Font.MixedCase
+    function wrapValue(v) {
+        return valueBrackets.charAt(0) + v + valueBrackets.charAt(1);
+    }
 
     // stat widgets: percent | used | usedTotal | both
     property string cpuFormat: "percent"
@@ -137,6 +145,10 @@ Singleton {
                 "width": 480,
                 "height": 210
             },
+            "monitors": {
+                "width": 480,
+                "height": 560
+            },
             "volume": {
                 "width": 420,
                 "height": 320
@@ -165,7 +177,7 @@ Singleton {
         onTriggered: root._save()
     }
 
-    readonly property var _plainKeys: ["barPosition", "barHeight", "barMargin", "barRadius", "barInset", "barGap", "barSideMargin", "borderWidth", "borderUnderline", "widgetSpacing", "fontScalePct", "iconScalePct", "islandsEnabled", "islandPadding", "islandInset", "islandRadius", "fontFamily", "panelWidth", "panelMaxHeight", "panelMinHeight", "panelRadius", "panelsAutoSize", "clockFormat", "dateFormat", "dateLocale", "workspaceCount", "workspaceStyle", "volumeIconMode", "mediaTitleMax", "mediaArt", "mediaCava", "cpuFormat", "ramFormat", "gpuFormat", "diskFormat", "settingsIcon", "settingsIconSize", "toastWidth", "toastMinHeight", "toastAppFontSize", "toastTitleFontSize", "toastBodyFontSize"]
+    readonly property var _plainKeys: ["barPosition", "barHeight", "barMargin", "barRadius", "barInset", "barGap", "barSideMargin", "barDimPct", "borderWidth", "borderUnderline", "widgetSpacing", "fontScalePct", "iconScalePct", "islandsEnabled", "islandPadding", "islandInset", "islandRadius", "fontFamily", "panelWidth", "panelMaxHeight", "panelMinHeight", "panelRadius", "panelsAutoSize", "clockFormat", "dateFormat", "dateLocale", "workspaceCount", "workspaceStyle", "volumeIconMode", "mediaTitleMax", "mediaArt", "mediaCava", "textMode", "valueBrackets", "textCase", "cpuFormat", "ramFormat", "gpuFormat", "diskFormat", "settingsIcon", "settingsIconSize", "toastWidth", "toastMinHeight", "toastAppFontSize", "toastTitleFontSize", "toastBodyFontSize"]
     readonly property var _colorKeys: ["barBg", "fgColor", "accentColor", "borderColor", "panelBg", "islandColor"]
 
     function _save() {
@@ -374,10 +386,14 @@ Singleton {
     onDateLocaleChanged: saveTimer.restart()
     onWorkspaceCountChanged: saveTimer.restart()
     onWorkspaceStyleChanged: saveTimer.restart()
+    onBarDimPctChanged: saveTimer.restart()
     onVolumeIconModeChanged: saveTimer.restart()
     onMediaTitleMaxChanged: saveTimer.restart()
     onMediaArtChanged: saveTimer.restart()
     onMediaCavaChanged: saveTimer.restart()
+    onTextModeChanged: saveTimer.restart()
+    onValueBracketsChanged: saveTimer.restart()
+    onTextCaseChanged: saveTimer.restart()
     onCpuFormatChanged: saveTimer.restart()
     onRamFormatChanged: saveTimer.restart()
     onGpuFormatChanged: saveTimer.restart()

@@ -1,5 +1,6 @@
 // MediaWidget.qml
 import QtQuick
+import Quickshell
 import QtQuick.Layouts
 import Quickshell.Io
 import Quickshell.Services.Mpris
@@ -34,7 +35,8 @@ Item {
             return artist;
         return artist + " - " + t;
     }
-    readonly property bool isOpen: BarState.activePanel === "media"
+    readonly property bool isSpotify: hasPlayer && ((player.identity || "") + (player.desktopEntry || "")).toLowerCase().indexOf("spotify") >= 0
+    readonly property bool isOpen: BarState.activePanel === "media" && QsWindow.window && BarState.screenName === QsWindow.window.screen.name
     readonly property bool wantVisible: hasPlayer || isOpen
 
     // first half of cava's 12 bars (the low end), 0..100
@@ -56,14 +58,23 @@ Item {
 
     GridLayout {
         id: grid
-        columns: root.vertical ? 1 : 3
+        columns: root.vertical ? 1 : 4
         columnSpacing: 8
         rowSpacing: 8
+
+        TextCell {
+            visible: Config.textMode
+            Layout.row: root.vertical ? 2 : 0
+            Layout.column: 0
+            Layout.alignment: Qt.AlignCenter
+            widgetName: "media"
+            label: root.isSpotify ? "spt" : "med"
+        }
 
         Item {
             visible: Config.mediaArt
             Layout.row: root.vertical ? 1 : 0
-            Layout.column: 0
+            Layout.column: root.vertical ? 0 : 1
             Layout.preferredWidth: Math.round(20 * root.s)
             Layout.preferredHeight: Math.round(20 * root.s)
             Layout.alignment: Qt.AlignVCenter
@@ -102,7 +113,7 @@ Item {
             visible: Config.mediaCava
             // vertical: bars above the art; horizontal: art, bars, title
             Layout.row: 0
-            Layout.column: root.vertical ? 0 : 1
+            Layout.column: root.vertical ? 0 : 2
             Layout.preferredWidth: Math.round(20 * root.s)
             Layout.preferredHeight: Math.round(20 * root.s)
             Layout.alignment: Qt.AlignVCenter
@@ -128,12 +139,13 @@ Item {
         Text {
             visible: !root.vertical && root.combo !== ""
             Layout.row: 0
-            Layout.column: 2
+            Layout.column: 3
             Layout.alignment: Qt.AlignVCenter
-            text: root.combo
+            text: Config.textMode ? Config.wrapValue(root.combo) : root.combo
             color: Config.fgColor
             font.family: Config.fontFamily
             font.pixelSize: Config.fontPx("media", 14)
+            font.capitalization: Config.fontCaps
             elide: Text.ElideRight
         }
     }
@@ -143,7 +155,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             const p = root.mapToItem(null, root.width / 2, root.height / 2);
-            BarState.toggle("media", p.x, p.y);
+            BarState.toggle("media", p.x, p.y, QsWindow.window.screen);
         }
     }
 }

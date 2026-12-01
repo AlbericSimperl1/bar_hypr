@@ -164,6 +164,7 @@ TuiPanel {
                     to: root.trackLength
                     value: root.trackPosition
                     interactive: root.canSeek
+                    slider: true
                     onMoved: v => {
                         root.activePlayer.position = v;
                         root.syncPosition();

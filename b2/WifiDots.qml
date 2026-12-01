@@ -37,11 +37,21 @@ Item {
         return 1;
     }
 
-    implicitWidth: grid.implicitWidth
+    implicitWidth: Config.textMode ? cell.width : grid.implicitWidth
     implicitHeight: Math.max(24, grid.implicitHeight)
+
+    TextCell {
+        id: cell
+        visible: Config.textMode
+        anchors.centerIn: parent
+        widgetName: "wifi"
+        label: "wifi"
+        value: root.connectedWifi ? Math.round(root.signalStrength * 100) + "%" : "-"
+    }
 
     GridLayout {
         id: grid
+        visible: !Config.textMode
         anchors.centerIn: parent
         columns: root.vertical ? 1 : 3
         rowSpacing: 3
@@ -71,7 +81,7 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             const p = root.mapToItem(null, root.width / 2, root.height / 2);
-            BarState.toggle("wifi", p.x, p.y);
+            BarState.toggle("wifi", p.x, p.y, QsWindow.window.screen);
         }
     }
 }

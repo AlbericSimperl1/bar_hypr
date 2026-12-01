@@ -3,6 +3,7 @@
 //   numbers   - numbers on translucent squares
 //   box       - active number inverted in a full-thickness square
 //   underline - numbers, active one underlined
+//   brackets  - plain numbers, active one as [n]
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -16,8 +17,19 @@ Item {
     readonly property bool vertical: Config.barPosition === "left" || Config.barPosition === "right"
     readonly property string style: Config.workspaceStyle
     readonly property bool numbered: style !== "pills"
-    // box / underline: one px below the clock & date text
+    // box / underline / brackets: one px below the clock & date text
     readonly property int textPx: Math.min(Config.fontPx("clock", 19), Config.fontPx("date", 17))
+
+    // every bar shows the workspaces of its own monitor
+    readonly property var monitor: QsWindow.window && QsWindow.window.screen ? Hyprland.monitorFor(QsWindow.window.screen) : null
+    // each monitor owns its own id block, labelled 1..count: 1st monitor 1-9, 2nd 11-19, ...
+    // shortcut: monitor order = Hyprland monitor id order, so blocks can swap after replugging; pin per output name if that bites
+    readonly property int base: {
+        if (!monitor)
+            return 0;
+        const ids = Hyprland.monitors.values.map(m => m.id).sort((a, b) => a - b);
+        return Math.max(0, ids.indexOf(monitor.id)) * Math.ceil(Config.workspaceCount / 10) * 10;
+    }
 
     function fg(a) {
         return Qt.rgba(Config.fgColor.r, Config.fgColor.g, Config.fgColor.b, a);
@@ -36,7 +48,7 @@ Item {
         id: flow
         anchors.verticalCenter: parent.verticalCenter
         flow: root.vertical ? Flow.TopToBottom : Flow.LeftToRight
-        spacing: root.style === "box" ? 2 : 5.5
+        spacing: root.style === "box" || root.style === "brackets" ? 2 : 5.5
 
         Repeater {
             model: Config.workspaceCount
@@ -44,9 +56,9 @@ Item {
             delegate: Rectangle {
                 id: pill
                 required property int index
-                readonly property int wsId: index + 1
+                readonly property int wsId: root.base + index + 1
 
-                readonly property bool isActive: Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === wsId
+                readonly property bool isActive: root.monitor ? (root.monitor.activeWorkspace !== null && root.monitor.activeWorkspace.id === wsId) : (Hyprland.focusedWorkspace !== null && Hyprland.focusedWorkspace.id === wsId)
                 readonly property bool hasWindows: {
                     if (!Hyprland.toplevels)
                         return false;
@@ -62,6 +74,8 @@ Item {
                         return Config.barHeight;
                     case "underline":
                         return Math.round(root.textPx * 1.4);
+                    case "brackets": // fixed width so the brackets don't shift neighbours
+                        return Math.round(root.textPx * 1.9);
                     default:
                         return Config.barHeight - 2;
                     }
@@ -100,7 +114,10 @@ Item {
                     anchors.fill: parent
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: pill.wsId === 10 ? "0" : pill.wsId.toString()
+                    text: {
+                        const n = pill.index === 9 ? "0" : (pill.index + 1).toString();
+                        return root.style === "brackets" && pill.isActive ? "[" + n + "]" : n;
+                    }
                     color: {
                         if (root.style === "numbers")
                             return Qt.rgba(1, 1, 1, pill.isActive ? 1 : (pill.hasWindows ? 0.7 : 0.4));

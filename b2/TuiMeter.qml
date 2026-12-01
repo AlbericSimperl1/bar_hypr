@@ -1,4 +1,5 @@
-// TuiMeter.qml - meter uit blokjes op de breedte van een letter: slepen, klikken en optioneel scrollen
+// TuiMeter.qml - slider (balk, schuifje, rest) of, als alleen-lezen meter, blokjes op de breedte van een letter:
+// slepen, klikken en optioneel scrollen
 import QtQuick
 import QtQuick.Layouts
 
@@ -13,6 +14,7 @@ Item {
     property bool muted: false
     property bool interactive: true
     property real wheelStep: 0    // 0: scrollen gaat door naar de lijst eromheen
+    property bool slider: interactive   // false: blokjes (sysmon)
 
     signal moved(real v)
     signal touched
@@ -56,12 +58,32 @@ Item {
         onPaint: {
             const ctx = getContext("2d");
             ctx.reset();
+            const fill = meter.muted ? Tui.dim : Tui.text;
+            if (meter.slider) {
+                // balk tot het schuifje, 2px lucht aan elke kant, dan een dunne rest
+                const gap = 2, knob = 2;
+                const x = Math.round(meter.fraction * (width - knob));
+                const mid = Math.round(height / 2);
+                ctx.fillStyle = fill;
+                if (x - gap > 0)
+                    ctx.fillRect(0, mid - 2, x - gap, 4);
+                ctx.fillStyle = Tui.rest;
+                if (width - x - knob - gap > 0)
+                    ctx.fillRect(x + knob + gap, mid - 1, width - x - knob - gap, 2);
+                ctx.fillStyle = Tui.selBg;
+                ctx.fillRect(x, 0, knob, height);
+                if (meter.tick >= meter.from) {
+                    ctx.fillStyle = Tui.dim;
+                    ctx.fillRect(Math.round((meter.tick - meter.from) / (meter.to - meter.from) * (width - 1)), mid - 4, 1, 8);
+                }
+                return;
+            }
             const n = Math.floor(width / cell);
             let lit = Math.round(meter.fraction * n);
             if (meter.fraction > 0 && lit === 0)
                 lit = 1;
             for (let i = 0; i < n; i++) {
-                ctx.fillStyle = i < lit ? (meter.muted ? Tui.dim : Tui.text) : Tui.rest;
+                ctx.fillStyle = i < lit ? fill : Tui.rest;
                 ctx.fillRect(i * cell, 0, cell - 1, height);
             }
             if (meter.tick >= meter.from) {
@@ -78,6 +100,9 @@ Item {
                 bar.requestPaint();
             }
             function onMutedChanged() {
+                bar.requestPaint();
+            }
+            function onSliderChanged() {
                 bar.requestPaint();
             }
         }

@@ -19,7 +19,7 @@ Rectangle {
         y: Config.vertical ? parent.height - height : 0
         width: Config.vertical ? parent.width : parent.width * p
         height: Config.vertical ? parent.height * p : parent.height
-        radius: 100
+        radius: root.radius
         color: root.fillColor
 
         Behavior on width {

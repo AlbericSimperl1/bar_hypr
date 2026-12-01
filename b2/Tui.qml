@@ -7,7 +7,7 @@ Singleton {
     id: tui
 
     readonly property color text: "#d4d6db"
-    readonly property color dim: "#9a9b9b"
+    readonly property color dim: "#babbbb"
     readonly property color rule: "#5b5b5a"
     readonly property color selBg: "#ffffff"
     readonly property color selText: "#1f1f21"

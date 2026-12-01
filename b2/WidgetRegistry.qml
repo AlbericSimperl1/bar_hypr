@@ -13,6 +13,7 @@ Singleton {
             "window": windowComp,
             "media": mediaComp,
             "bluetooth": bluetoothComp,
+            "monitors": monitorsComp,
             "wifi": wifiComp,
             "notifications": notificationsComp,
             "brightness": brightnessComp,
@@ -23,7 +24,8 @@ Singleton {
             "disk": diskComp,
             "battery": batteryComp,
             "power": powerComp,
-            "settings": settingsComp
+            "settings": settingsComp,
+            "rec": recComp
         })
 
     function componentFor(name) {
@@ -32,6 +34,10 @@ Singleton {
         return map[name] || null;
     }
 
+    Component {
+        id: recComp
+        RecIndicator {}
+    }
     Component {
         id: spacerComp
         Spacer {}
@@ -94,7 +100,7 @@ Singleton {
             accentColor: Config.accentColor
             onClicked: {
                 const p = mapToItem(null, width / 2, height / 2);
-                BarState.toggle("brightness", p.x, p.y);
+                BarState.toggle("brightness", p.x, p.y, QsWindow.window.screen);
             }
         }
     }
@@ -105,16 +111,28 @@ Singleton {
     }
 
     Component {
+        id: monitorsComp
+        PanelIcon {
+            panel: "monitors"
+            glyph: "\udb80\udf7a"
+            size: 24
+            dy: 0
+        }
+    }
+
+    Component {
         id: notificationsComp
         PanelIcon {
             panel: "notifications"
+            textLabel: Notifications.dndEnabled ? "dnd" : "not"
+            textValue: Notifications.dndEnabled ? "" : Notifications.count
             glyph: Notifications.dndEnabled ? "\udb80\udc9b" : "\udb80\udc9a"
             size: 25
             dy: 0
             onRightClicked: Notifications.toggleDnd()
 
             Rectangle {
-                visible: Notifications.count > 0 && !Notifications.dndEnabled && BarState.activePanel !== "notifications"
+                visible: !Config.textMode && Notifications.count > 0 && !Notifications.dndEnabled && BarState.activePanel !== "notifications"
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.topMargin: 2
@@ -129,18 +147,14 @@ Singleton {
 
     Component {
         id: powerComp
-        PanelIcon {
-            panel: "power"
-            glyph: "\u23fb"
-            size: 25
-            dy: 0
-        }
+        PowerWidget {}
     }
 
     Component {
         id: settingsComp
         PanelIcon {
             panel: "settings"
+            textLabel: "set"
             glyph: Config.settingsIcon !== "" ? Config.settingsIcon : "\uf1de"
             size: Config.settingsIconSize
             dy: 0

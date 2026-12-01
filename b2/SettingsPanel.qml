@@ -180,6 +180,14 @@ TuiPanel {
                 value: Config.barRadius
                 onMoved: v => Config.barRadius = Math.round(v)
             }
+            SSlider {
+                label: "Dim unfocused monitor"
+                from: 0
+                to: 100
+                suffix: "%"
+                value: Config.barDimPct
+                onMoved: v => Config.barDimPct = Math.round(v)
+            }
         }
 
         TuiPane {
@@ -308,6 +316,51 @@ TuiPanel {
                 label: "Font family"
                 value: Config.fontFamily
                 onCommitted: v => Config.fontFamily = v
+            }
+        }
+
+        TuiPane {
+            title: "Widgets"
+            SToggle {
+                label: "Text codes"
+                value: Config.textMode
+                onToggled: v => Config.textMode = v
+            }
+            RowLayout {
+                spacing: 6
+                SLbl {
+                    text: "Value brackets"
+                }
+                Repeater {
+                    model: ["[]", "//", ""]
+                    delegate: SChip {
+                        required property string modelData
+                        label: modelData || "none"
+                        sel: Config.valueBrackets === modelData
+                        onActivated: Config.valueBrackets = modelData
+                    }
+                }
+                Item {
+                    Layout.fillWidth: true
+                }
+            }
+            RowLayout {
+                spacing: 6
+                SLbl {
+                    text: "Text case"
+                }
+                Repeater {
+                    model: ["normal", "lower", "upper"]
+                    delegate: SChip {
+                        required property string modelData
+                        label: modelData
+                        sel: Config.textCase === modelData
+                        onActivated: Config.textCase = modelData
+                    }
+                }
+                Item {
+                    Layout.fillWidth: true
+                }
             }
         }
 
@@ -555,7 +608,7 @@ TuiPanel {
                     text: "Style"
                 }
                 Repeater {
-                    model: ["pills", "numbers", "box", "underline"]
+                    model: ["pills", "numbers", "box", "underline", "brackets"]
                     delegate: SChip {
                         required property string modelData
                         label: modelData

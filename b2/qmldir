@@ -6,14 +6,19 @@ singleton Notifications Notifications.qml
 singleton Osd Osd.qml
 singleton BtIcons BtIcons.qml
 singleton SysStats SysStats.qml
+singleton Reminders Reminders.qml
 
 BarContent BarContent.qml
 BatteryPill BatteryPill.qml
 BluetoothIcon BluetoothIcon.qml
+RecIndicator RecIndicator.qml
 BluetoothPanel2 BluetoothPanel2.qml
 Brightness Brightness.qml
+MonitorsPanel MonitorsPanel.qml
 BrightnessPanel BrightnessPanel.qml
 Clock Clock.qml
+CalendarPanel CalendarPanel.qml
+ReminderRow ReminderRow.qml
 DateWidget DateWidget.qml
 FillBar FillBar.qml
 CpuWidget CpuWidget.qml
@@ -25,6 +30,7 @@ NotificationPanel NotificationPanel.qml
 NotificationToast NotificationToast.qml
 PanelIcon PanelIcon.qml
 PowerPanel PowerPanel.qml
+PowerWidget PowerWidget.qml
 SettingsPanel SettingsPanel.qml
 VolumeWidget VolumeWidget.qml
 VolumePanel VolumePanel.qml
@@ -41,6 +47,7 @@ SIconBtn SIconBtn.qml
 SWidgetRow SWidgetRow.qml
 Island Island.qml
 StatCell StatCell.qml
+TextCell TextCell.qml
 GpuWidget GpuWidget.qml
 DiskWidget DiskWidget.qml
 SysmonPanel SysmonPanel.qml
